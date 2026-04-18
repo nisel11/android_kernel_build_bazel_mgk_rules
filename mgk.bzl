@@ -24,6 +24,7 @@ load("@mgk_info//:kernel_version.bzl",
      "kernel_version",
 )
 load("//build/kernel/kleaf:kernel.bzl", "kernel_compile_commands")
+load(":merged_uapi_headers.bzl", "merged_uapi_headers")
 kernel_versions_and_projects = {
    "6.12": "mgk_64_k612",
    "mainline": "mgk_64_kmainline",
@@ -399,6 +400,15 @@ def define_mgk(
                 "//conditions:default"                           : ["{}.{}".format(m, build) for m in (kleaf_user_internal + real_kleaf_user_device_modules)],
             }) if build == "user" else []),
         )
+
+        merged_uapi_headers(
+            name = "{}_merged_uapi_headers.{}".format(name, build),
+            uapi_headers = [
+                ":{}_kernel_aarch64.{}_uapi_headers".format(name, build),
+                "//kernel_device_modules-6.12:mtk_uapi_tarball",
+            ],
+        )
+
         if build == "ack":
             copy_to_dist_dir(
                 name = "{}_internal_dist.{}".format(name, build),
@@ -409,6 +419,7 @@ def define_mgk(
                 }) + [
                     ":{}.{}".format(name, build),
                     ":{}_internal_modules_install.{}".format(name, build),
+                    ":{}_merged_uapi_headers.{}".format(name, build),
                 ],
                 flat = False,
             )
@@ -427,6 +438,7 @@ def define_mgk(
                 + [
                     ":{}.{}".format(name, build),
                     ":{}_internal_modules_install.{}".format(name, build),
+                    ":{}_merged_uapi_headers.{}".format(name, build),
                 ] + ([":{}.{}/{}".format(name, build, m) for m in common_user_modules] if build == "user" else []),
                 flat = False,
             )
@@ -470,6 +482,7 @@ def define_mgk(
                 }) + [
                     ":{}.{}".format(name, build),
                     ":{}_customer_modules_install.{}".format(name, build),
+                    ":{}_merged_uapi_headers.{}".format(name, build),
                 ],
                 flat = False,
             )
@@ -488,6 +501,7 @@ def define_mgk(
                 + [
                     ":{}.{}".format(name, build),
                     ":{}_customer_modules_install.{}".format(name, build),
+                    ":{}_merged_uapi_headers.{}".format(name, build),
                 ] + ([":{}.{}/{}".format(name, build, m) for m in common_user_modules] if build == "user" else []),
                 flat = False,
             )
