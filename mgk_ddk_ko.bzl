@@ -51,9 +51,16 @@ def define_mgk_ddk_ko(
                         if "$(srctree)" in opt:
                             real_copts.append(opt.replace("$(srctree)","$(ROOT_DIR)/{}".format(ack_dir)))
                         elif "$(objtree)" in opt:
-                            opt = opt.replace("$(objtree)", "$(ROOT_DIR)/out/android-{}/{}".format(version,ack_dir))
-                            real_copts.append(opt)
+                            opt_nonlocal = opt.replace("$(objtree)", "$(ROOT_DIR)/out/android-{}/{}".format(version,ack_dir))
+
+                            opt_local1 =  opt.replace("$(objtree)", "../../../../../{}".format(ack_dir))
+                            opt_local2 =  opt.replace("$(objtree)", "../../../../../../{}".format(ack_dir))
+                            real_copts.append(opt_nonlocal)
+                            real_copts.append(opt_local1)
+                            real_copts.append(opt_local2)
+
                         else:
+
                             if "$(DEVICE_MODULES_PATH)" in opt:
                                 real_copts.append(opt.replace("$(DEVICE_MODULES_PATH)","$(ROOT_DIR)/{}".format(device_modules_dir)))
                             else:
