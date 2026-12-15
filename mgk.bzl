@@ -25,8 +25,7 @@ load("@mgk_info//:dict.bzl",
 load("@mgk_info//:kernel_version.bzl",
      "kernel_version",
 )
-load("//build/kernel/kleaf:kernel.bzl", "kernel_compile_commands")
-load("//build/kernel/kleaf/impl:gki_artifacts.bzl", "gki_artifacts", "gki_artifacts_prebuilts")
+load("//build/kernel/kleaf:kernel.bzl", "gki_artifacts", "gki_artifacts_prebuilts", "kernel_compile_commands")
 
 kernel_versions_and_projects = {
    "6.18": "mgk_64_k618",
@@ -324,6 +323,8 @@ def define_mgk(
                     "Image",
                     "Image.lz4",
                     "Image.gz",
+                    "Image.lzma",
+                    "Image.zst",
                     "modules",
                     "dtbs",
                 ],
@@ -402,6 +403,7 @@ def define_mgk(
                 kmi_symbol_list_strict_mode = False,
                 collect_unstripped_modules = True,
                 kcflags = COMMON_KCFLAGS,
+                defconfig = "//kernel-{}:arch/arm64/configs/gki_defconfig".format(kernel_version),
                 generate_out_targets = False,
                 pahole = "//kernel_device_modules-{}:pahole".format(kernel_version),
             )
@@ -581,7 +583,7 @@ DEVCIE_MODULES_INCLUDE="-I\\$(DEVICE_MODULES_PATH)/include"
     if ctx.attr.gki_mixed_build or (ctx.attr.build_variant != "ack"):
         defconfig = []
         defconfig.append("${ROOT_DIR}/${KERNEL_DIR}/arch/arm64/configs/gki_defconfig")
-        defconfig.append("${ROOT_DIR}/" + ctx.attr.device_modules_dir + "/arch/arm64/configs/${DEFCONFIG}")
+        defconfig.append("${ROOT_DIR}/" + ctx.attr.device_modules_dir + "/arch/arm64/configs/" + ctx.attr.defconfig)
         is_kasan_load = 0
         kasan_config = []
         if ctx.attr.defconfig_overlays:
@@ -600,9 +602,7 @@ DEVCIE_MODULES_INCLUDE="-I\\$(DEVICE_MODULES_PATH)/include"
             defconfig.append("${ROOT_DIR}/" + ctx.attr.device_modules_dir + "/kernel/configs/userdebug.config")
         if is_kasan_load == 1:
             defconfig = defconfig + kasan_config
-        content.append("DEFCONFIG={}".format(ctx.attr.defconfig))
-
-        content.append("PRE_DEFCONFIG_CMDS=\"mkdir -p \\${OUT_DIR}/arch/arm64/configs/ && KCONFIG_CONFIG=\\${OUT_DIR}/arch/arm64/configs/${DEFCONFIG} ${ROOT_DIR}/${KERNEL_DIR}/scripts/kconfig/merge_config.sh -m -r " + " ".join(defconfig) + "\"")
+        content.append("PRE_DEFCONFIG_CMDS=\"mkdir -p \\${OUT_DIR}/arch/arm64/configs/ && KCONFIG_CONFIG=\\${OUT_DIR}/arch/arm64/configs/\\${DEFCONFIG} ${ROOT_DIR}/${KERNEL_DIR}/scripts/kconfig/merge_config.sh -m -r " + " ".join(defconfig) + "\"")
         content.append("POST_DEFCONFIG_CMDS=\"\"")
 
     content.append("")
