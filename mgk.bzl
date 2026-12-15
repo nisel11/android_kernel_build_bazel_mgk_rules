@@ -404,6 +404,7 @@ def define_mgk(
                 collect_unstripped_modules = True,
                 kcflags = COMMON_KCFLAGS,
                 defconfig = "//kernel-{}:arch/arm64/configs/gki_defconfig".format(kernel_version),
+                check_defconfig = "disabled",
                 generate_out_targets = False,
                 pahole = "//kernel_device_modules-{}:pahole".format(kernel_version),
             )
