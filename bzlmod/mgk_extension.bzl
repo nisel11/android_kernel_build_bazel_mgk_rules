@@ -1,7 +1,6 @@
 load("//build/bazel_mgk_rules:kleaf/key_value_repo.bzl", mtk_key_value_repo = "key_value_repo")
 load("//build/kernel/kleaf:key_value_repo.bzl", "key_value_repo")
 load("//prebuilts/clang/host/linux-x86/kleaf:clang_toolchain_repository.bzl", "clang_toolchain_repository")
-load("//vendor/mediatek/kernel_modules/connectivity/wlan/core/gen4m:wifi_connac3_info_repo.bzl", "wifi_connac3_info_repo")
 
 visibility("public")
 
@@ -9,13 +8,6 @@ def mgk_module_impl(module_ctx):
 
     mtk_key_value_repo(
         name = "mgk_info",
-    )
-
-    wifi_connac3_info_repo(
-        name = "mtk_connac3_wifi_build",
-        tool_files = [
-            "//vendor/mediatek/kernel_modules/connectivity/wlan/core/gen4m:gen_module_info.py",
-        ]
     )
 
 def _mgk_kernel_toolchain_ext_impl(module_ctx):
